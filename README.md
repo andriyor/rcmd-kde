@@ -53,7 +53,7 @@ Right Alt + U is passed through, for typing `ґ` in the Ukrainian layout.
 4. The widget (`plasmoid/`) shares the letter rules with the KWin script, and saves settings with `rcmd-ctl`.
    Switching works without the widget.
 
-After editing the KWin script, run `rcmd-reload`. Widget changes need a new Plasma session
+After editing the KWin script, run `node --test tests/` and `rcmd-reload`. Widget changes need a new Plasma session
 (`systemctl --user restart plasma-plasmashell`); `plasmawindowed rcmd-kde` tests them in a window.
 
 If keyd ever locks up the keyboard, Backspace + Escape + Enter force-quits it.
@@ -71,7 +71,6 @@ Enhancements, most useful first. Most come from [rcmd on macOS](docs/macos-rcmd/
 
 Project:
 
-- [ ] Add the switching tests to the repo, as cases a Windows version can share
 - [ ] Test the full `install.sh` on a clean system
 - [ ] New settings and popup screenshots, with shared letters and per-letter actions
 - [ ] Add an uninstall script

@@ -1,0 +1,34 @@
+{
+  "letters": [
+    {"name": "first letter of the last part of the id", "app": "org.kde.dolphin", "letter": "d"},
+    {"name": ".desktop suffix is not the name", "app": "org.telegram.desktop", "letter": "t"},
+    {"name": "JetBrains Toolbox id without its UUID", "app": "jetbrains-webstorm-01234567-89ab-cdef-0123-456789abcdef", "assignments": "w=jetbrains-webstorm", "letter": "w"},
+    {"name": "assigned letter wins over the name", "app": "app.zen", "assignments": "b=app.zen", "letter": "b"},
+    {"name": "shared letter", "app": "dev.zed.Zed", "assignments": "z=app.zen|zen", "letter": "z"},
+    {"name": "next free letter when not shared", "app": "dev.zed.Zed", "assignments": "z=app.zen|zen", "share": false, "letter": "e"}
+  ],
+  "switching": [
+    {"name": "assigned and automatic app take turns", "settings": {"assignments": "z=app.zen|zen"}, "windows": [["dev.zed.Zed", "zed"], ["app.zen", "zen 1"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzzz", "expect": ["zen 1", "zed", "zen 1", "zed"]},
+    {"name": "assigned app goes first, even if another was used later", "settings": {"assignments": "z=app.zen|zen"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "z", "expect": ["zen 1"]},
+    {"name": "adaptive visits every window with the letter", "settings": {"assignments": "z=app.zen|zen"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzzz", "expect": ["zen 2", "zen 1", "zed", "zen 2"]},
+    {"name": "adaptive hides a single window, and shows it again", "settings": {"assignments": "z=app.zen|zen"}, "windows": [["org.kde.konsole", "konsole"]], "active": "konsole", "press": "kk", "expect": ["hidden", "konsole"]},
+    {"name": "without an assignment the last used app goes first", "settings": {}, "windows": [["dev.zed.Zed", "zed"], ["app.zen", "zen 1"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zz", "expect": ["zen 1", "zed"]},
+    {"name": "cycle-apps skips the app's other windows", "settings": {"assignments": "z=app.zen|zen", "whenFocused": "cycle-apps"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzz", "expect": ["zen 2", "zed", "zen 2"]},
+    {"name": "cycle-windows stays in the app", "settings": {"assignments": "z=app.zen|zen", "whenFocused": "cycle-windows"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzz", "expect": ["zen 2", "zen 1", "zen 2"]},
+    {"name": "hide", "settings": {"assignments": "z=app.zen|zen", "whenFocused": "hide"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzz", "expect": ["zen 1", "hidden", "zen 1"]},
+    {"name": "none does nothing", "settings": {"assignments": "z=app.zen|zen", "whenFocused": "none"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zz", "expect": ["zen 1", "zen 1"]},
+    {"name": "letters not shared: Zed gets its next letter", "settings": {"assignments": "z=app.zen|zen", "shareLetters": "false"}, "windows": [["dev.zed.Zed", "zed"], ["app.zen", "zen 1"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zeze", "expect": ["zen 1", "zed", "zen 1", "zed"]},
+    {"name": "no automatic letters", "settings": {"assignments": "z=app.zen|zen", "automaticLetters": "false"}, "windows": [["dev.zed.Zed", "zed"], ["app.zen", "zen 1"], ["org.kde.konsole", "konsole"]], "active": "zed", "press": "kz", "expect": ["zed", "zen 1"]},
+    {"name": "launches the assigned app, even if another app has the letter", "settings": {"assignments": "z=app.zen|zen"}, "windows": [["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "z", "expect": ["launch app.zen"]},
+    {"name": "launching turned off: goes to the other app", "settings": {"assignments": "z=app.zen|zen", "launch": "false"}, "windows": [["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "z", "expect": ["zed"]},
+    {"name": "paused", "settings": {"assignments": "z=app.zen|zen", "enabled": "false"}, "windows": [["app.zen", "zen 1"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "z", "expect": ["konsole"]},
+    {"name": "own cycle-apps", "settings": {"assignments": "z=app.zen|zen|cycle-apps"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzz", "expect": ["zen 2", "zed", "zen 2"]},
+    {"name": "own cycle-windows", "settings": {"assignments": "z=app.zen|zen|cycle-windows"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zzz", "expect": ["zen 2", "zen 1", "zen 2"]},
+    {"name": "own cycle-windows, from another app: back to the assigned one", "settings": {"assignments": "z=app.zen|zen|cycle-windows"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"]], "active": "zed", "press": "z", "expect": ["zen 1"]},
+    {"name": "own action wins over the global one", "settings": {"assignments": "z=app.zen|zen|hide", "whenFocused": "cycle-apps"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zz", "expect": ["zen 1", "hidden"]},
+    {"name": "own hide, from another app: back to the assigned one", "settings": {"assignments": "z=app.zen|zen|hide"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"]], "active": "zed", "press": "z", "expect": ["zen 1"]},
+    {"name": "own expose", "settings": {"assignments": "z=app.zen|zen|expose"}, "windows": [["dev.zed.Zed", "zed"], ["app.zen", "zen 1"]], "active": "zen 1", "press": "z", "expect": ["show all windows"]},
+    {"name": "own action without a window class", "settings": {"assignments": "z=app.zen||cycle-windows"}, "windows": [["app.zen", "zen 1"], ["app.zen", "zen 2"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zz", "expect": ["zen 2", "zen 1"]},
+    {"name": "empty own action follows the global one", "settings": {"assignments": "z=app.zen|zen|", "whenFocused": "hide"}, "windows": [["app.zen", "zen 1"], ["dev.zed.Zed", "zed"], ["org.kde.konsole", "konsole"]], "active": "konsole", "press": "zz", "expect": ["zen 1", "hidden"]}
+  ]
+}

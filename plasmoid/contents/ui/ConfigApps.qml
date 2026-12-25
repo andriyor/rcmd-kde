@@ -63,6 +63,10 @@ KCM.ScrollViewKCM {
                     current: page.assignments[row.modelData.letter]?.action ?? ""
                     onPicked: action => ctl.change(["action", row.modelData.letter, action])
                 }
+                RemoveButton {
+                    visible: row.modelData.letter !== ""
+                    onClicked: ctl.change(["unassign", row.modelData.letter])
+                }
                 LetterButton {
                     letter: row.modelData.letter
                     assigned: letter !== ""

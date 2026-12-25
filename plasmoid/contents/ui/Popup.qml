@@ -10,6 +10,7 @@ PlasmaExtras.Representation {
     property var apps: []
     property bool active: true
     property string error: ""
+    property Item capturing: null // the letter button waiting for a key
 
     signal openRequested(var app)
     signal assignRequested(var app, string letter)
@@ -50,7 +51,7 @@ PlasmaExtras.Representation {
             font: Kirigami.Theme.smallFont
             opacity: popup.error ? 1 : 0.75
             color: popup.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
-            text: popup.error || i18n("Click a letter to change it, or press right Cmd + Shift + letter to assign it to the focused app.")
+            text: popup.error || (popup.capturing ? i18n("Press the new letter. Backspace removes it, Esc cancels.") : "") || i18n("Click a letter to change it, or press right Cmd + Shift + letter to assign it to the focused app.")
         }
     }
 
@@ -93,9 +94,17 @@ PlasmaExtras.Representation {
                         current: row.modelData.action
                         onPicked: action => popup.actionRequested(row.modelData.letter, action)
                     }
+                    RemoveButton {
+                        visible: row.modelData.assigned
+                        onClicked: popup.unassignRequested(row.modelData.letter)
+                    }
                     LetterButton {
                         letter: row.modelData.letter
                         assigned: row.modelData.assigned
+                        onCapturingChanged: {
+                            if (capturing) popup.capturing = this;
+                            else if (popup.capturing === this) popup.capturing = null;
+                        }
                         onPicked: letter => popup.assignRequested(row.modelData, letter)
                         onCleared: if (assigned) popup.unassignRequested(letter)
                     }

@@ -36,11 +36,18 @@ QQC2.AbstractButton {
         else if (scanCodes[event.nativeScanCode]) { checked = false; picked(scanCodes[event.nativeScanCode]); }
     }
 
-    QQC2.ToolTip.visible: hovered || capturing
-    QQC2.ToolTip.delay: capturing ? 0 : Kirigami.Units.toolTipDelay
-    QQC2.ToolTip.text: capturing ? i18n("Press a letter. Backspace clears, Esc cancels")
-        : assigned ? i18n("Assigned. Click to change")
-        : letter ? i18n("Automatic. Click to assign a letter") : i18n("Click to assign a letter")
+    // Its own tooltip: the shared attached one kept the old text after a click
+    QQC2.ToolTip {
+        visible: button.hovered && !button.capturing
+        delay: Kirigami.Units.toolTipDelay
+        text: button.assigned ? i18n("Assigned. Click to change")
+            : button.letter ? i18n("Automatic. Click to assign a letter") : i18n("Click to assign a letter")
+    }
+    QQC2.ToolTip {
+        visible: button.capturing
+        delay: 0
+        text: i18n("Press a letter. Backspace clears, Esc cancels")
+    }
 
     background: Rectangle {
         radius: Kirigami.Units.cornerRadius

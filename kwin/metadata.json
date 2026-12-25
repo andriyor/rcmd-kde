@@ -1,0 +1,6 @@
+{
+  "KPlugin": { "Id": "rcmd", "Name": "rcmd", "Description": "Run-or-raise apps with Right Meta + letter", "Version": "1.0", "License": "MIT" },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js",
+  "KPackageStructure": "KWin/Script"
+}

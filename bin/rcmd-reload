@@ -1,0 +1,6 @@
+#!/bin/sh
+# Reload the rcmd KWin script after editing its main.js
+qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript rcmd >/dev/null
+qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start
+sleep 0.5
+echo "loaded: $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded rcmd)"

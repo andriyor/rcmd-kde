@@ -1,0 +1,8 @@
+[Unit]
+Description=rcmd: launch %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/kstart --application %i
+# do not kill the launched app when kstart exits
+KillMode=process

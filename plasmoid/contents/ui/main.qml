@@ -12,7 +12,7 @@ PlasmoidItem {
 
     readonly property var settings: ctl.state_?.settings ?? {}
     readonly property bool active: settings.enabled !== "false"
-    // [{letter, assigned, id, name, icon, row}]; row is -1 when the app is not running
+    // [{letter, assigned, action, id, name, icon, row}]; row is -1 when the app is not running
     property var apps: []
 
     Plasmoid.icon: "preferences-desktop-keyboard-shortcut"
@@ -38,6 +38,7 @@ PlasmoidItem {
             list.push({
                 letter: letter,
                 assigned: Engine.assignedLetter(ids, assignments) !== "",
+                action: assignments[Engine.assignedLetter(ids, assignments)]?.action ?? "",
                 id: id,
                 name: String(tasks.data(index, Role.AppName) || id),
                 icon: tasks.data(index, Qt.DecorationRole),
@@ -48,7 +49,8 @@ PlasmoidItem {
             if (list.some(a => a.assigned && a.letter === letter)) continue;
             const app = ctl.state_.apps[letter];
             list.push({ letter: letter, assigned: true, id: assignments[letter].id,
-                        name: app?.name ?? assignments[letter].id, icon: app?.icon ?? "", row: -1 });
+                        name: app?.name ?? assignments[letter].id, icon: app?.icon ?? "", row: -1,
+                        action: assignments[letter].action });
         }
         list.sort((a, b) => (a.letter || "zz").localeCompare(b.letter || "zz")
             || b.assigned - a.assigned || a.name.localeCompare(b.name));
@@ -138,6 +140,7 @@ PlasmoidItem {
         error: ctl.error
         onOpenRequested: app => root.open(app)
         onAssignRequested: (app, letter) => ctl.change(["assign", letter, app.id])
+        onActionRequested: (letter, action) => ctl.change(["action", letter, action])
         onUnassignRequested: letter => ctl.change(["unassign", letter])
         onActiveToggled: value => ctl.change(["set", "enabled", value ? "true" : "false"])
         onConfigureRequested: Plasmoid.internalAction("configure").trigger()

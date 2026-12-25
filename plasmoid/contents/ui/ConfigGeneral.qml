@@ -31,6 +31,8 @@ KCM.SimpleKCM {
         ctl.change(args);
     }
 
+    Actions { id: actions }
+
     Ctl {
         id: ctl
         onState_Changed: {
@@ -66,13 +68,7 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("When already focused:")
             textRole: "text"
             valueRole: "value"
-            model: [
-                { value: "adaptive", text: i18n("Next window with the same letter, or hide if there is only one") },
-                { value: "hide", text: i18n("Hide the app") },
-                { value: "cycle-windows", text: i18n("Next window of the app") },
-                { value: "cycle-apps", text: i18n("Next app with the same letter") },
-                { value: "none", text: i18n("Do nothing") }
-            ]
+            model: actions.all
         }
 
         Item { Kirigami.FormData.isSection: true }

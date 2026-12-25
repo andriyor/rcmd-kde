@@ -6,6 +6,8 @@ rcmd-ctl apps                       installed apps as JSON
 rcmd-ctl set KEY VALUE [KEY VALUE]  change settings
 rcmd-ctl assign LETTER ID [CLASS]   assign a letter to an app (.desktop name)
 rcmd-ctl unassign LETTER
+rcmd-ctl action LETTER [ACTION]     what pressing an assigned letter again does: adaptive, cycle-apps,
+                                    cycle-windows, expose, hide or none; empty = the whenFocused setting
 rcmd-ctl toggle LETTER:ID[:CLASS]   assign, or unassign if already set; shows a notification
 rcmd-ctl launch ID
 rcmd-ctl keyd-config [KEY,KEY]      print the keyd config for these trigger keys
@@ -29,6 +31,7 @@ DEFAULTS = {
     "overlay": "true",
     "overlayDelay": "300",
 }
+ACTIONS = ["adaptive", "cycle-apps", "cycle-windows", "expose", "hide", "none"]
 TRIGGERS = ["rightmeta", "rightalt", "rightcontrol", "capslock"]
 KEYD_CONF = Path("/etc/keyd/default.conf")
 KEYD_TEMPLATE = Path(__file__).resolve().parent.parent / "keyd/default.conf"
@@ -50,13 +53,14 @@ def write(values):
 
 
 def assignments():
+    """{letter: (app id, window class, action)}"""
     pairs = (p.split("=", 1) for p in read("assignments").split(",") if "=" in p)
-    return {letter: tuple(app.partition("|")[::2]) for letter, app in pairs}
+    return {letter: tuple((app.split("|") + ["", ""])[:3]) for letter, app in pairs}
 
 
 def save_assignments(items):
     write({"assignments": ",".join(
-        f"{letter}={app}" + (f"|{cls}" if cls else "") for letter, (app, cls) in sorted(items.items()))})
+        f"{letter}=" + "|".join(app).rstrip("|") for letter, app in sorted(items.items()))})
 
 
 def desktop_app(app_id):
@@ -89,14 +93,26 @@ def assign(letter, app_id, cls=""):
     cls = cls or describe(app_id)["cls"]
     if re.search(r"[,|=]", app_id + cls):
         sys.exit(f"unsupported app name: {app_id}")
-    items = {k: v for k, v in assignments().items() if v[0] != app_id}  # one letter per app
-    items[letter] = (app_id, cls)
+    old = assignments()
+    items = {k: v for k, v in old.items() if v[0] != app_id}  # one letter per app
+    action = next((v[2] for v in old.values() if v[0] == app_id), "")
+    items[letter] = (app_id, cls, action)
     save_assignments(items)
 
 
 def unassign(letter):
     items = assignments()
     items.pop(letter, None)
+    save_assignments(items)
+
+
+def set_action(letter, action=""):
+    items = assignments()
+    if letter not in items:
+        sys.exit(f"{letter} is not assigned")
+    if action and action not in ACTIONS:
+        sys.exit(f"unknown action: {action}")
+    items[letter] = (*items[letter][:2], action)
     save_assignments(items)
 
 
@@ -150,7 +166,7 @@ def main():
         print(json.dumps({
             "settings": {k: read(k, v) for k, v in DEFAULTS.items()},
             "assignments": read("assignments"),
-            "apps": {letter: describe(app) for letter, (app, _) in assignments().items()},
+            "apps": {letter: describe(app) for letter, (app, *_) in assignments().items()},
             "triggers": triggers(),
         }))
     elif cmd == "apps":
@@ -161,7 +177,11 @@ def main():
         values = dict(zip(args[::2], args[1::2]))
         if unknown := values.keys() - DEFAULTS.keys():
             sys.exit(f"unknown settings: {', '.join(unknown)}")
+        if values.get("whenFocused", ACTIONS[0]) not in ACTIONS:
+            sys.exit(f"unknown action: {values['whenFocused']}")
         write(values)
+    elif cmd == "action" and len(args) in (1, 2):
+        set_action(*args)
     elif cmd == "assign" and len(args) in (2, 3):
         assign(*args)
     elif cmd == "unassign" and len(args) == 1:

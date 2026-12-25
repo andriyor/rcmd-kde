@@ -14,6 +14,7 @@ PlasmaExtras.Representation {
     signal openRequested(var app)
     signal assignRequested(var app, string letter)
     signal unassignRequested(string letter)
+    signal actionRequested(string letter, string action)
     signal activeToggled(bool value)
     signal configureRequested()
 
@@ -86,6 +87,11 @@ PlasmaExtras.Representation {
                             font: Kirigami.Theme.smallFont
                             opacity: 0.7
                         }
+                    }
+                    ActionButton {
+                        visible: row.modelData.assigned
+                        current: row.modelData.action
+                        onPicked: action => popup.actionRequested(row.modelData.letter, action)
                     }
                     LetterButton {
                         letter: row.modelData.letter

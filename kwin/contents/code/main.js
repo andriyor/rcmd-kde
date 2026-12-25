@@ -16,12 +16,13 @@ function shortName(id) {
     return norm(id).split(".").pop();
 }
 
-// "v=vivaldi-stable|vivaldi,k=org.kde.konsole" -> {v: {id, cls}, k: {id, cls}}
+// "v=vivaldi-stable|vivaldi|hide,k=org.kde.konsole" -> {v: {id, cls, action}, k: {id, cls, action}}
+// action: what pressing the letter again does; empty = the global whenFocused setting
 function parseAssignments(text) {
     const result = {};
     for (const part of String(text || "").split(",")) {
-        const m = part.match(/^([a-z])=([^|]+)(?:\|(.*))?$/);
-        if (m) result[m[1]] = { id: m[2], cls: m[3] || "" };
+        const m = part.match(/^([a-z])=([^|]+)(?:\|([^|]*))?(?:\|([^|]*))?$/);
+        if (m) result[m[1]] = { id: m[2], cls: m[3] || "", action: m[4] || "" };
     }
     return result;
 }
@@ -86,6 +87,11 @@ function whenFocused(wins, active, action) {
     const sameApp = wins.filter(w => appOf(w) === app);
 
     if (action === "hide") return hide(sameApp);
+    if (action === "expose") {
+        callDBus("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component",
+                 "invokeShortcut", "ExposeClass");
+        return;
+    }
     if (action === "cycle-windows") {
         if (sameApp.length > 1) focus(sameApp[0]);
         return;
@@ -116,9 +122,16 @@ function switchTo(letter) {
     const wins = workspace.stackingOrder.filter(w => w.normalWindow && !w.skipTaskbar
         && letterFor(windowIds(w), assignments, automatic, share) === letter);
 
-    if (wins.includes(workspace.activeWindow)) {
-        whenFocused(wins, workspace.activeWindow, setting("whenFocused", "adaptive"));
-        return;
+    const active = workspace.activeWindow;
+    if (wins.includes(active)) {
+        const own = assignments[letter] ? assignments[letter].action : "";
+        // An own action that stays within the assigned app only applies there: from another app
+        // with this letter, go to the assigned one.
+        const leaves = !own || own === "cycle-apps" || own === "adaptive";
+        if (leaves || isAssignedApp(assignments[letter], windowIds(active))) {
+            whenFocused(wins, active, own || setting("whenFocused", "adaptive"));
+            return;
+        }
     }
     // The assigned app goes first, even if another app with this letter was used more recently
     const assigned = assignments[letter]

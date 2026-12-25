@@ -12,8 +12,9 @@ https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
   To give the other apps their next free letter instead, turn off sharing in the settings.
 - **Assign a letter:** right Cmd + Shift + letter gives it to the focused app; again removes it.
   Assigned apps are launched if they aren't running.
-- **Press again when focused:** next window with the same letter, or hide if there is only one. Or choose to always
-  hide, stay within the app's windows, or go from app to app.
+- **Press again when focused:** next window with the same letter, or hide if there is only one. Or choose to
+  hide, stay within the app's windows, go from app to app, or show all its windows. The arrow next to an assigned app
+  sets this for its letter only.
 - **Hold right Cmd:** shows all apps with their letters.
 - **Panel widget:** app list, letters, pause switch and settings.
 

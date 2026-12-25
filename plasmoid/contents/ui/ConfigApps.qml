@@ -58,6 +58,11 @@ KCM.ScrollViewKCM {
                     text: row.modelData.name
                     elide: Text.ElideRight
                 }
+                ActionButton {
+                    visible: row.modelData.letter !== ""
+                    current: page.assignments[row.modelData.letter]?.action ?? ""
+                    onPicked: action => ctl.change(["action", row.modelData.letter, action])
+                }
                 LetterButton {
                     letter: row.modelData.letter
                     assigned: letter !== ""

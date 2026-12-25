@@ -58,6 +58,26 @@ After editing the KWin script, run `rcmd-reload`. Widget changes need a new Plas
 
 If keyd ever locks up the keyboard, Backspace + Escape + Enter force-quits it.
 
+## Todo
+
+Enhancements, most useful first. Most come from [rcmd on macOS](docs/macos-rcmd/README.md).
+
+- [ ] Search while holding right Cmd: keep typing to narrow down, so Z, E, D goes straight to Zed instead of Zen
+- [ ] Pick an app in the overlay with a number or Tab
+- [ ] Right Cmd + `` ` `` cycles the current app's windows, whatever its letter is set to; Shift goes backwards
+- [ ] Right Cmd + `-` hides apps, right Cmd + `=` opens the popup
+- [ ] Filter field and window counts in the popup
+- [ ] Single App Mode: hide all other apps when switching
+
+Project:
+
+- [ ] Add the switching tests to the repo, as cases a Windows version can share
+- [ ] Test the full `install.sh` on a clean system
+- [ ] New settings and popup screenshots, with shared letters and per-letter actions
+- [ ] Add an uninstall script
+- [ ] Publish to the KDE Store and AUR; needs an install that doesn't depend on symlinks to the repo
+- [ ] [Windows version](docs/windows-plan.md)
+
 ## Technical decisions
 
 - **keyd for the trigger key.** It works below the desktop, so it can tell right Cmd from left on Wayland. The cost is

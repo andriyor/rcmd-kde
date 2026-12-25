@@ -1,0 +1,6 @@
+[Unit]
+Description=rcmd: assign %i
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rcmd-ctl toggle %i

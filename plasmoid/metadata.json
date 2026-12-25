@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "rcmd-kde",
+    "Name": "rcmd",
+    "Description": "Switch apps with right Cmd + letter",
+    "Icon": "preferences-desktop-keyboard-shortcut",
+    "Category": "Windows and Tasks",
+    "Version": "1.0",
+    "License": "MIT"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

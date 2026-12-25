@@ -1,0 +1,181 @@
+#!/usr/bin/python3
+"""Read and change rcmd settings. Used by the panel widget and the KWin script.
+
+rcmd-ctl state                      settings, assignments and trigger keys as JSON
+rcmd-ctl apps                       installed apps as JSON
+rcmd-ctl set KEY VALUE [KEY VALUE]  change settings
+rcmd-ctl assign LETTER ID [CLASS]   assign a letter to an app (.desktop name)
+rcmd-ctl unassign LETTER
+rcmd-ctl toggle LETTER:ID[:CLASS]   assign, or unassign if already set; shows a notification
+rcmd-ctl launch ID
+rcmd-ctl keyd-config [KEY,KEY]      print the keyd config for these trigger keys
+rcmd-ctl trigger KEY,KEY            install that keyd config (asks for the admin password)
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+GROUP = ["--file", "kwinrc", "--group", "Script-rcmd"]
+DEFAULTS = {
+    "enabled": "true",
+    "automaticLetters": "true",
+    "launch": "true",
+    "whenFocused": "adaptive",
+    "overlay": "true",
+    "overlayDelay": "300",
+}
+TRIGGERS = ["rightmeta", "rightalt", "rightcontrol", "capslock"]
+KEYD_CONF = Path("/etc/keyd/default.conf")
+KEYD_TEMPLATE = Path(__file__).resolve().parent.parent / "keyd/default.conf"
+TRIGGER_LINE = re.compile(r"^(\w+) = layer\(rcmd\)$", re.M)
+
+
+def out(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def read(key, default=""):
+    return out("kreadconfig6", *GROUP, "--key", key, "--default", default)
+
+
+def write(values):
+    for key, value in values.items():
+        subprocess.run(["kwriteconfig6", *GROUP, "--key", key, "--", value], check=True)
+    subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], check=True)
+
+
+def assignments():
+    pairs = (p.split("=", 1) for p in read("assignments").split(",") if "=" in p)
+    return {letter: tuple(app.partition("|")[::2]) for letter, app in pairs}
+
+
+def save_assignments(items):
+    write({"assignments": ",".join(
+        f"{letter}={app}" + (f"|{cls}" if cls else "") for letter, (app, cls) in sorted(items.items()))})
+
+
+def desktop_app(app_id):
+    from gi.repository import GioUnix
+    try:
+        return GioUnix.DesktopAppInfo.new(app_id + ".desktop")
+    except TypeError:  # no such .desktop file
+        return None
+
+
+def describe(app_id):
+    info = desktop_app(app_id)
+    icon = info.get_icon() if info else None
+    return {
+        "id": app_id,
+        "name": info.get_display_name() if info else app_id,
+        "icon": icon.to_string() if icon else "application-x-executable",
+        "cls": (info.get_startup_wm_class() or "") if info else "",
+    }
+
+
+def check_letter(letter):
+    if not re.fullmatch("[a-z]", letter):
+        sys.exit(f"not a letter a-z: {letter}")
+
+
+def assign(letter, app_id, cls=""):
+    check_letter(letter)
+    app_id = app_id.removesuffix(".desktop") if not desktop_app(app_id) else app_id
+    cls = cls or describe(app_id)["cls"]
+    if re.search(r"[,|=]", app_id + cls):
+        sys.exit(f"unsupported app name: {app_id}")
+    items = {k: v for k, v in assignments().items() if v[0] != app_id}  # one letter per app
+    items[letter] = (app_id, cls)
+    save_assignments(items)
+
+
+def unassign(letter):
+    items = assignments()
+    items.pop(letter, None)
+    save_assignments(items)
+
+
+def toggle(spec):
+    letter, app_id, *cls = spec.split(":")
+    app = describe(app_id)
+    if assignments().get(letter, ("",))[0] == app_id:
+        unassign(letter)
+        text = f"{letter.upper()} is no longer assigned to {app['name']}"
+    else:
+        assign(letter, app_id, *cls)
+        text = f"{letter.upper()} → {app['name']}"
+    subprocess.run(["qdbus6", "org.kde.plasmashell", "/org/kde/osdService",
+                    "org.kde.osdService.showText", app["icon"], text])
+
+
+def triggers():
+    try:
+        return TRIGGER_LINE.findall(KEYD_CONF.read_text())
+    except OSError:
+        return []
+
+
+def keyd_config(keys=None):
+    keys = keys or triggers()
+    template = KEYD_TEMPLATE.read_text()
+    if not keys:
+        return template
+    if unknown := set(keys) - set(TRIGGERS):
+        sys.exit(f"unsupported trigger keys: {', '.join(unknown)}")
+    lines = "\n".join(f"{k} = layer(rcmd)" for k in keys)
+    first = TRIGGER_LINE.search(template)
+    rest = TRIGGER_LINE.sub("\0", template[first.end():]).replace("\0\n", "")
+    return template[:first.start()] + lines + rest
+
+
+def set_trigger(keys):
+    with tempfile.NamedTemporaryFile("w", suffix=".conf") as f:
+        f.write(keyd_config(keys))
+        f.flush()
+        os.chmod(f.name, 0o644)
+        subprocess.run(["keyd", "check", f.name], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["pkexec", "sh", "-c",
+                        'install -Dm644 -b -S .bak "$1" "$2" && keyd reload', "sh", f.name, str(KEYD_CONF)],
+                       check=True)
+
+
+def main():
+    cmd, *args = sys.argv[1:] or ["help"]
+    if cmd == "state":
+        print(json.dumps({
+            "settings": {k: read(k, v) for k, v in DEFAULTS.items()},
+            "assignments": read("assignments"),
+            "apps": {letter: describe(app) for letter, (app, _) in assignments().items()},
+            "triggers": triggers(),
+        }))
+    elif cmd == "apps":
+        from gi.repository import Gio
+        ids = {a.get_id().removesuffix(".desktop") for a in Gio.AppInfo.get_all() if a.should_show()}
+        print(json.dumps(sorted((describe(i) for i in ids), key=lambda a: a["name"].lower())))
+    elif cmd == "set" and args and len(args) % 2 == 0:
+        values = dict(zip(args[::2], args[1::2]))
+        if unknown := values.keys() - DEFAULTS.keys():
+            sys.exit(f"unknown settings: {', '.join(unknown)}")
+        write(values)
+    elif cmd == "assign" and len(args) in (2, 3):
+        assign(*args)
+    elif cmd == "unassign" and len(args) == 1:
+        unassign(*args)
+    elif cmd == "toggle" and len(args) == 1:
+        toggle(*args)
+    elif cmd == "launch" and len(args) == 1:
+        subprocess.run(["systemctl", "--user", "start", "--no-block", f"rcmd-launch@{args[0]}.service"], check=True)
+    elif cmd == "keyd-config" and len(args) < 2:
+        print(keyd_config(args[0].split(",") if args else None), end="")
+    elif cmd == "trigger" and len(args) == 1 and args[0]:
+        set_trigger(args[0].split(","))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

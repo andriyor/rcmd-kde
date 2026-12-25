@@ -3,32 +3,42 @@
 Run-or-raise for KDE Plasma 6 on Wayland, like [rcmd](https://lowtechguys.com/rcmd/) on macOS:
 hold the right Cmd key and press a letter to focus an app, or launch it if it isn't running.
 
-- App already focused: pressing again cycles through its windows.
-- Letter not assigned: focuses a running app whose name starts with it.
+- **Automatic letters:** every running app gets the first letter of its name that isn't assigned to another app.
+  Apps with the same letter take turns.
+- **Assign a letter:** right Cmd + Shift + letter gives it to the focused app; again removes it.
+  Assigned apps are launched if they aren't running.
+- **Press again when focused:** next window, or hide if there is only one (configurable).
+- **Hold right Cmd:** shows all apps with their letters.
+- **Panel widget:** app list, letters, pause switch and settings.
 
 ## Install
 
-Needs Plasma 6 and [keyd](https://github.com/rvaiya/keyd).
+Needs Plasma 6 on Wayland, python-gobject and [keyd](https://github.com/rvaiya/keyd).
 
     ./install.sh          # everything, asks for sudo
     ./install.sh --user   # without the keyd config
 
 The user files are symlinks to this repo, so keep it in place.
+Then right-click the panel > Add or Manage Widgets, and add "rcmd".
 
 ## Configure
 
-- **Apps:** edit `APPS` in `kwin/contents/code/main.js`, then run `rcmd-reload`.
-  The WebStorm entry has a machine-specific `.desktop` name.
-- **Keys:** edit `keyd/default.conf`, then run `./install.sh`.
-  Find what a key sends with `sudo keyd monitor`.
+Click the panel icon to change letters, or open its settings for everything else.
+Settings are stored in `~/.config/kwinrc`, group `Script-rcmd`; `rcmd-ctl` changes them from a terminal.
 
-Right Alt also triggers rcmd, because the MX Keys Mini sends it for right Cmd in Windows mode.
+Right Alt is a trigger by default, because the MX Keys Mini sends it for right Cmd in Windows mode.
 Right Alt + U is passed through, for typing `ґ` in the Ukrainian layout.
+`keyd/default.conf` is the template for the keyd config. Find what a key sends with `sudo keyd monitor`.
 
 ## How it works
 
 1. KDE shortcuts can't tell right Meta from left, so keyd turns right Cmd + letter into Ctrl+Alt+Meta + letter.
 2. The KWin script registers those shortcuts and focuses the matching window.
 3. If there is none, it starts `rcmd-launch@<app>.service`, since KWin scripts can't launch programs themselves.
+4. The widget (`plasmoid/`) shares the letter rules with the KWin script, and saves settings with `rcmd-ctl`.
+   Switching works without the widget.
+
+After editing the KWin script, run `rcmd-reload`. Widget changes need a new Plasma session
+(`systemctl --user restart plasma-plasmashell`); `plasmawindowed rcmd-kde` tests them in a window.
 
 If keyd ever locks up the keyboard, Backspace + Escape + Enter force-quits it.

@@ -1,0 +1,52 @@
+# Maintainer: Andrii Oriekhov <andriyor@users.noreply.github.com>
+pkgname=rcmd-kde
+pkgver=1.1
+pkgrel=1
+pkgdesc='Switch apps with right Cmd + letter on KDE Plasma 6'
+arch=(any)
+url='https://github.com/andriyor/rcmd-kde'
+license=(MIT)
+depends=(
+  glib2
+  kconfig
+  kde-cli-tools
+  keyd
+  kwin
+  plasma-workspace
+  plasma5support
+  polkit
+  python
+  python-gobject
+  systemd
+)
+install=$pkgname.install
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('c4e302daa691ba537a307804d9a24bac3902e55e9b7ae231ef7fefaa13c07d06')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # rcmd-ctl is in /usr/bin instead of the home folder
+  sed -i 's,\\"$HOME/.local/bin/rcmd-ctl\\",/usr/bin/rcmd-ctl,' plasmoid/contents/ui/Ctl.qml
+  sed -i 's,%h/.local/bin,/usr/bin,' systemd/rcmd-assign@.service
+  if grep -rn '/\.local/' plasmoid systemd kwin bin; then
+    echo 'home folder paths left' >&2
+    return 1
+  fi
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  local share="$pkgdir/usr/share"
+
+  install -Dm755 bin/rcmd-ctl -t "$share/rcmd-kde/bin"
+  install -Dm644 keyd/default.conf -t "$share/rcmd-kde/keyd"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/share/rcmd-kde/bin/rcmd-ctl "$pkgdir/usr/bin/rcmd-ctl"
+
+  install -d "$share/kwin/scripts" "$share/plasma/plasmoids"
+  cp -r kwin "$share/kwin/scripts/rcmd"
+  cp -rL plasmoid "$share/plasma/plasmoids/rcmd-kde" # engine.js links to the KWin script
+
+  install -Dm644 systemd/*.service -t "$pkgdir/usr/lib/systemd/user"
+  install -Dm644 LICENSE -t "$share/licenses/$pkgname"
+}

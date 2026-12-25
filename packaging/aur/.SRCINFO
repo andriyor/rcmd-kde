@@ -1,0 +1,23 @@
+pkgbase = rcmd-kde
+	pkgdesc = Switch apps with right Cmd + letter on KDE Plasma 6
+	pkgver = 1.1
+	pkgrel = 1
+	url = https://github.com/andriyor/rcmd-kde
+	install = rcmd-kde.install
+	arch = any
+	license = MIT
+	depends = glib2
+	depends = kconfig
+	depends = kde-cli-tools
+	depends = keyd
+	depends = kwin
+	depends = plasma-workspace
+	depends = plasma5support
+	depends = polkit
+	depends = python
+	depends = python-gobject
+	depends = systemd
+	source = https://github.com/andriyor/rcmd-kde/releases/download/v1.1/rcmd-kde-1.1.tar.gz
+	sha256sums = c4e302daa691ba537a307804d9a24bac3902e55e9b7ae231ef7fefaa13c07d06
+
+pkgname = rcmd-kde

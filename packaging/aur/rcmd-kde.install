@@ -1,0 +1,4 @@
+post_install() {
+  echo 'Run "rcmd-ctl setup" as your own user (not root) to turn rcmd on.'
+  echo 'It replaces /etc/keyd/default.conf, keeping the old one as default.conf.bak.'
+}

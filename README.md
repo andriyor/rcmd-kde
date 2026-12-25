@@ -57,3 +57,26 @@ After editing the KWin script, run `rcmd-reload`. Widget changes need a new Plas
 (`systemctl --user restart plasma-plasmashell`); `plasmawindowed rcmd-kde` tests them in a window.
 
 If keyd ever locks up the keyboard, Backspace + Escape + Enter force-quits it.
+
+## Technical decisions
+
+- **keyd for the trigger key.** It works below the desktop, so it can tell right Cmd from left on Wayland. The cost is
+  a system service that needs sudo to set up. Only the key mapping lives there; apps and letters don't.
+- **Ctrl+Alt+Meta as the signal.** keyd sends an ordinary shortcut that nothing else is likely to use, so KDE's normal
+  global shortcuts do the rest and the widget can see when the trigger is held.
+- **A KWin script for switching.** On Wayland an ordinary program can't list or focus other apps' windows; the window
+  manager can. It also keeps working when the panel or widget doesn't.
+- **systemd user services for launching.** KWin scripts can't start programs, but they can call systemd over D-Bus.
+  Launched apps then don't depend on KWin.
+- **One file for the letter rules.** The widget imports the KWin script's `main.js`, so the overlay can't show a
+  different letter than the one that works. In exchange, code that touches KWin has to stay inside `start()`.
+- **Letters depend only on settings,** never on what is running, so an app's letter doesn't move around.
+- **The assigned app goes first** on its letter, even if another app was used more recently, so the first press always
+  does the same thing.
+- **Settings in `kwinrc`,** where KWin scripts can read them. All writes go through `rcmd-ctl`, so the widget, the
+  hotkey and the terminal follow the same path.
+- **Symlinks instead of a package.** Edits apply without a build or install step, but the repo has to stay in place.
+- **No window grid or saved layouts.** KDE's Overview already covers most of that; see
+  [how rcmd works on macOS](docs/macos-rcmd/README.md) for what the original does.
+- **Windows would be a separate repo.** Almost nothing but the letter rules carries over; see the
+  [plan](docs/windows-plan.md).

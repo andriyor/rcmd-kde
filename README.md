@@ -30,10 +30,14 @@ https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
 
 Needs Plasma 6 on Wayland, python-gobject and [keyd](https://github.com/rvaiya/keyd).
 
+Download `rcmd-kde-*.tar.gz` from the [latest release](https://github.com/andriyor/rcmd-kde/releases/latest),
+extract it, and run in its folder:
+
     ./install.sh          # everything, asks for sudo
     ./install.sh --user   # without the keyd config
 
-The user files are symlinks to this repo, so keep it in place.
+The files are copied to `~/.local/share/rcmd-kde`, so the extracted folder can be deleted.
+In a git clone, `install.sh` symlinks to the repo instead, so keep it in place.
 Then right-click the panel > Add or Manage Widgets, and add "rcmd".
 
 ## Configure
@@ -93,7 +97,8 @@ Project:
   does the same thing.
 - **Settings in `kwinrc`,** where KWin scripts can read them. All writes go through `rcmd-ctl`, so the widget, the
   hotkey and the terminal follow the same path.
-- **Symlinks instead of a package.** Edits apply without a build or install step, but the repo has to stay in place.
+- **Symlinks instead of a package.** In a clone, edits apply without a build or install step, but the repo has to stay
+  in place. Releases (`./build.sh`) are the same files, copied to a fixed folder on install.
 - **No window grid or saved layouts.** KDE's Overview already covers most of that; see
   [how rcmd works on macOS](docs/macos-rcmd/README.md) for what the original does.
 - **Windows would be a separate repo.** Almost nothing but the letter rules carries over; see the

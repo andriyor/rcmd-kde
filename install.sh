@@ -1,9 +1,22 @@
 #!/bin/sh
 # Symlink the user files to this repo and install the keyd config (asks for sudo).
+# From a release archive, the files are first copied to ~/.local/share/rcmd-kde.
 # --user: skip the keyd part
 set -eu
 cd "$(dirname "$0")"
-repo=$(pwd)
+repo=$(pwd -P)
+
+if [ ! -e .git ]; then
+    app="$HOME/.local/share/rcmd-kde"
+    mkdir -p "$app"
+    app=$(cd "$app" && pwd -P)
+    if [ "$repo" != "$app" ]; then
+        rm -rf "$app"
+        cp -a "$repo" "$app"
+        repo=$app
+        cd "$repo"
+    fi
+fi
 
 link() {
     mkdir -p "$(dirname "$2")"

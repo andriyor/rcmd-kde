@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Read and change rcmd settings. Used by the panel widget and the KWin script.
 
+rcmd-ctl setup                      turn on the KWin script and set up keyd; run once after installing a package
 rcmd-ctl state                      settings, assignments and trigger keys as JSON
 rcmd-ctl apps                       installed apps as JSON
 rcmd-ctl set KEY VALUE [KEY VALUE]  change settings
@@ -16,6 +17,7 @@ rcmd-ctl trigger KEY,KEY            install that keyd config (asks for the admin
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,12 +36,17 @@ DEFAULTS = {
 ACTIONS = ["adaptive", "cycle-apps", "cycle-windows", "expose", "hide", "none"]
 TRIGGERS = ["rightmeta", "rightalt", "rightcontrol", "capslock"]
 KEYD_CONF = Path("/etc/keyd/default.conf")
+KEYD = shutil.which("keyd") or shutil.which("keyd.rvaiya")  # the second is its name on Debian and Ubuntu
 KEYD_TEMPLATE = Path(__file__).resolve().parent.parent / "keyd/default.conf"
 TRIGGER_LINE = re.compile(r"^(\w+) = layer\(rcmd\)$", re.M)
 
 
 def out(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def dbus(service, path, interface, method, *args):
+    return out("busctl", "--user", "call", service, path, interface, method, *args)
 
 
 def read(key, default=""):
@@ -49,7 +56,7 @@ def read(key, default=""):
 def write(values):
     for key, value in values.items():
         subprocess.run(["kwriteconfig6", *GROUP, "--key", key, "--", value], check=True)
-    subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], check=True)
+    dbus("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
 
 
 def assignments():
@@ -64,6 +71,8 @@ def save_assignments(items):
 
 
 def desktop_app(app_id):
+    import gi
+    gi.require_version("GioUnix", "2.0")
     from gi.repository import GioUnix
     try:
         return GioUnix.DesktopAppInfo.new(app_id + ".desktop")
@@ -125,8 +134,7 @@ def toggle(spec):
     else:
         assign(letter, app_id, *cls)
         text = f"{letter.upper()} → {app['name']}"
-    subprocess.run(["qdbus6", "org.kde.plasmashell", "/org/kde/osdService",
-                    "org.kde.osdService.showText", app["icon"], text])
+    dbus("org.kde.plasmashell", "/org/kde/osdService", "org.kde.osdService", "showText", "ss", app["icon"], text)
 
 
 def triggers():
@@ -149,20 +157,40 @@ def keyd_config(keys=None):
     return template[:first.start()] + lines + rest
 
 
-def set_trigger(keys):
+def set_trigger(keys=None):
+    if not KEYD:
+        sys.exit("keyd is not installed, see https://github.com/rvaiya/keyd")
     with tempfile.NamedTemporaryFile("w", suffix=".conf") as f:
         f.write(keyd_config(keys))
         f.flush()
         os.chmod(f.name, 0o644)
-        subprocess.run(["keyd", "check", f.name], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([KEYD, "check", f.name], check=True, stdout=subprocess.DEVNULL)
         subprocess.run(["pkexec", "sh", "-c",
-                        'install -Dm644 -b -S .bak "$1" "$2" && keyd reload', "sh", f.name, str(KEYD_CONF)],
-                       check=True)
+                        'install -Dm644 -b -S .bak "$1" "$2" && systemctl enable --now keyd && "$3" reload',
+                        "sh", f.name, str(KEYD_CONF), KEYD], check=True)
+
+
+def setup():
+    subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", "rcmdEnabled", "true"],
+                   check=True)
+    scripting = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
+    dbus("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
+    dbus(*scripting, "unloadScript", "s", "rcmd")
+    dbus(*scripting, "start")
+    print("KWin script turned on")
+    if triggers():
+        print(f"{KEYD_CONF} already has the rcmd keys")
+    else:
+        set_trigger()
+        print(f"{KEYD_CONF} installed; an earlier one is kept as {KEYD_CONF.name}.bak")
+    print('Now right-click the panel > Add or Manage Widgets, and add "rcmd"')
 
 
 def main():
     cmd, *args = sys.argv[1:] or ["help"]
-    if cmd == "state":
+    if cmd == "setup" and not args:
+        setup()
+    elif cmd == "state":
         print(json.dumps({
             "settings": {k: read(k, v) for k, v in DEFAULTS.items()},
             "assignments": read("assignments"),

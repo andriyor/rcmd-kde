@@ -28,17 +28,33 @@ https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
 
 ## Install
 
-Needs Plasma 6 on Wayland, python-gobject and [keyd](https://github.com/rvaiya/keyd).
+Needs Plasma 6 on Wayland and [keyd](https://github.com/rvaiya/keyd). Download the package for your distro from the
+[latest release](https://github.com/andriyor/rcmd-kde/releases/latest) and install it:
 
-Download `rcmd-kde-*.tar.gz` from the [latest release](https://github.com/andriyor/rcmd-kde/releases/latest),
-extract it, and run in its folder:
+    sudo pacman -U ./rcmd-kde-*.pkg.tar.zst                         # Arch, Manjaro
+    sudo apt install ./rcmd-kde_*.deb                               # Debian 13, Ubuntu 26.04
+    sudo dnf install ./rcmd-kde-*.rpm                               # Fedora
+    sudo zypper install --allow-unsigned-rpm ./rcmd-kde-*.rpm       # openSUSE Tumbleweed
+
+Fedora doesn't package keyd; there is a third-party [COPR](https://copr.fedorainfracloud.org/coprs/alternateved/keyd/):
+`sudo dnf copr enable alternateved/keyd && sudo dnf install keyd`.
+
+Then turn it on, as your own user. This replaces `/etc/keyd/default.conf`, keeping the old one as `default.conf.bak`:
+
+    rcmd-ctl setup
+
+Last, right-click the panel > Add or Manage Widgets, and add "rcmd".
+
+### Other distros
+
+Also needs python-gobject. Extract `rcmd-kde-*.tar.gz` from the release and run in its folder:
 
     ./install.sh          # everything, asks for sudo
     ./install.sh --user   # without the keyd config
 
 The files are copied to `~/.local/share/rcmd-kde`, so the extracted folder can be deleted.
 In a git clone, `install.sh` symlinks to the repo instead, so keep it in place.
-Then right-click the panel > Add or Manage Widgets, and add "rcmd".
+Files installed this way take priority over a package, so don't use both.
 
 ## Configure
 
@@ -77,7 +93,7 @@ Project:
 
 - [ ] Test the full `install.sh` on a clean system
 - [ ] Add an uninstall script
-- [ ] Publish to the KDE Store and AUR; needs an install that doesn't depend on symlinks to the repo
+- [ ] Publish to the KDE Store and AUR
 - [x] [Windows version](https://github.com/andriyor/rcmd-windows) ([plan](docs/windows-plan.md))
 
 ## Technical decisions
@@ -98,7 +114,7 @@ Project:
 - **Settings in `kwinrc`,** where KWin scripts can read them. All writes go through `rcmd-ctl`, so the widget, the
   hotkey and the terminal follow the same path.
 - **Symlinks instead of a package.** In a clone, edits apply without a build or install step, but the repo has to stay
-  in place. Releases (`./build.sh`) are the same files, copied to a fixed folder on install.
+  in place. `./build.sh` makes the release archive and the deb, rpm and Arch packages from the same files.
 - **No window grid or saved layouts.** KDE's Overview already covers most of that; see
   [how rcmd works on macOS](docs/macos-rcmd/README.md) for what the original does.
 - **Windows would be a separate repo.** Almost nothing but the letter rules carries over; see the

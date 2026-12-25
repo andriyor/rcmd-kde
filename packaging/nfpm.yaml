@@ -1,0 +1,59 @@
+# Used by build.sh, which prepares dist/stage
+name: rcmd-kde
+arch: all
+version: ${VERSION}
+release: 1
+maintainer: Andrii Oriekhov <andriyor@users.noreply.github.com>
+description: |
+  Switch apps with right Cmd + letter on KDE Plasma 6
+  Hold the right Cmd key and press a letter to focus an app, or launch it if it isn't running.
+  Run "rcmd-ctl setup" once after installing.
+homepage: https://github.com/andriyor/rcmd-kde
+license: MIT
+section: kde
+
+contents:
+  - { src: dist/stage/app, dst: /usr/share/rcmd-kde, type: tree }
+  - { src: dist/stage/kwin, dst: /usr/share/kwin/scripts/rcmd, type: tree }
+  - { src: dist/stage/plasmoid, dst: /usr/share/plasma/plasmoids/rcmd-kde, type: tree }
+  - { src: dist/stage/systemd/*.service, dst: /usr/lib/systemd/user/ }
+  - { src: /usr/share/rcmd-kde/bin/rcmd-ctl, dst: /usr/bin/rcmd-ctl, type: symlink }
+  - { src: LICENSE, dst: /usr/share/licenses/rcmd-kde/LICENSE }
+
+scripts:
+  postinstall: packaging/postinstall.sh
+
+overrides:
+  deb:
+    depends:
+      - kwin-wayland
+      - plasma-workspace
+      - qml6-module-org-kde-plasma-plasma5support
+      - kde-cli-tools
+      - libkf6config-bin
+      - python3-gi
+      - gir1.2-glib-2.0
+      - pkexec
+      - keyd
+  # File paths, because Fedora and openSUSE name the packages differently
+  rpm:
+    depends:
+      - /usr/bin/kwin_wayland
+      - /usr/bin/plasmashell
+      - /usr/bin/kstart
+      - (plasma5support or plasma5support6)
+      - /usr/bin/kwriteconfig6
+      - /usr/bin/pkexec
+      - python3-gobject
+    recommends:
+      - keyd # not in Fedora's own repositories
+  archlinux:
+    depends:
+      - kwin
+      - plasma-workspace
+      - plasma5support
+      - kde-cli-tools
+      - kconfig
+      - python-gobject
+      - polkit
+      - keyd

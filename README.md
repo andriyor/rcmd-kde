@@ -74,7 +74,7 @@ Project:
 - [ ] Test the full `install.sh` on a clean system
 - [ ] Add an uninstall script
 - [ ] Publish to the KDE Store and AUR; needs an install that doesn't depend on symlinks to the repo
-- [ ] [Windows version](docs/windows-plan.md)
+- [x] [Windows version](https://github.com/andriyor/rcmd-windows) ([plan](docs/windows-plan.md))
 
 ## Technical decisions
 

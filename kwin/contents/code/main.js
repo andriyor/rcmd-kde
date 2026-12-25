@@ -35,13 +35,14 @@ function assignedLetter(ids, assignments) {
     return Object.keys(assignments).find(l => isAssignedApp(assignments[l], ids)) || "";
 }
 
-// First letter of the app's name that is not assigned to another app. It depends only on the
-// assignments, never on what else is running, so an app's letter does not move around.
-function letterFor(ids, assignments, automatic) {
+// First letter of the app's name. With share off, letters assigned to another app are skipped.
+// It depends only on the settings, never on what else is running, so an app's letter does not
+// move around.
+function letterFor(ids, assignments, automatic, share) {
     const assigned = assignedLetter(ids, assignments);
     if (assigned || !automatic) return assigned;
     const id = ids.find(s => s) || "";
-    return shortName(id).split("").find(c => c >= "a" && c <= "z" && !assignments[c]) || "";
+    return shortName(id).split("").find(c => c >= "a" && c <= "z" && (share || !assignments[c])) || "";
 }
 
 // ---- KWin side ----
@@ -110,19 +111,23 @@ function switchTo(letter) {
     if (setting("enabled", "true") !== "true") return;
     const assignments = parseAssignments(setting("assignments", ""));
     const automatic = setting("automaticLetters", "true") === "true";
+    const share = setting("shareLetters", "true") === "true";
     // stackingOrder is bottom -> top
     const wins = workspace.stackingOrder.filter(w => w.normalWindow && !w.skipTaskbar
-        && letterFor(windowIds(w), assignments, automatic) === letter);
+        && letterFor(windowIds(w), assignments, automatic, share) === letter);
 
-    if (!wins.length) {
-        if (assignments[letter] && setting("launch", "true") === "true") {
-            startUnit("rcmd-launch@" + assignments[letter].id + ".service");
-        }
-        return;
-    }
     if (wins.includes(workspace.activeWindow)) {
         whenFocused(wins, workspace.activeWindow, setting("whenFocused", "adaptive"));
-    } else {
+        return;
+    }
+    // The assigned app goes first, even if another app with this letter was used more recently
+    const assigned = assignments[letter]
+        ? wins.filter(w => isAssignedApp(assignments[letter], windowIds(w))) : [];
+    if (assigned.length) {
+        focus(assigned[assigned.length - 1]);
+    } else if (assignments[letter] && setting("launch", "true") === "true") {
+        startUnit("rcmd-launch@" + assignments[letter].id + ".service");
+    } else if (wins.length) {
         focus(wins[wins.length - 1]);
     }
 }

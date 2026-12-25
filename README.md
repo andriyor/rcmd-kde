@@ -7,11 +7,13 @@ https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
 
 ![Overlay with app letters](https://github.com/user-attachments/assets/8bf87fd9-5390-4a31-b041-cd61390f5040)
 
-- **Automatic letters:** every running app gets the first letter of its name that isn't assigned to another app.
-  Apps with the same letter take turns.
+- **Automatic letters:** every running app gets the first letter of its name. Apps with the same letter take turns,
+  starting with the assigned one: with Z assigned to Zen, right Cmd + Z opens Zen and Z again goes to Zed.
+  To give the other apps their next free letter instead, turn off sharing in the settings.
 - **Assign a letter:** right Cmd + Shift + letter gives it to the focused app; again removes it.
   Assigned apps are launched if they aren't running.
-- **Press again when focused:** next window, or hide if there is only one (configurable).
+- **Press again when focused:** next window with the same letter, or hide if there is only one. Or choose to always
+  hide, stay within the app's windows, or go from app to app.
 - **Hold right Cmd:** shows all apps with their letters.
 - **Panel widget:** app list, letters, pause switch and settings.
 

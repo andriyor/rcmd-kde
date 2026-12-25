@@ -11,6 +11,7 @@ KCM.SimpleKCM {
     readonly property var saved: ctl.state_.settings
     readonly property var current: ({
         automaticLetters: String(automatic.checked),
+        shareLetters: String(share.checked),
         launch: String(launch.checked),
         whenFocused: whenFocused.currentValue ?? "",
         overlay: String(overlay.checked),
@@ -35,6 +36,7 @@ KCM.SimpleKCM {
         onState_Changed: {
             if (page.loaded || !state_.settings.whenFocused) return;
             automatic.checked = state_.settings.automaticLetters === "true";
+            share.checked = state_.settings.shareLetters === "true";
             launch.checked = state_.settings.launch === "true";
             whenFocused.currentIndex = whenFocused.indexOfValue(state_.settings.whenFocused);
             overlay.checked = state_.settings.overlay === "true";
@@ -51,6 +53,11 @@ KCM.SimpleKCM {
             text: i18n("Give running apps a letter automatically")
         }
         QQC2.CheckBox {
+            id: share
+            enabled: automatic.checked
+            text: i18n("Also use letters that are assigned to another app")
+        }
+        QQC2.CheckBox {
             id: launch
             text: i18n("Launch assigned apps that are not running")
         }
@@ -60,7 +67,7 @@ KCM.SimpleKCM {
             textRole: "text"
             valueRole: "value"
             model: [
-                { value: "adaptive", text: i18n("Next window, or hide if there is only one") },
+                { value: "adaptive", text: i18n("Next window with the same letter, or hide if there is only one") },
                 { value: "hide", text: i18n("Hide the app") },
                 { value: "cycle-windows", text: i18n("Next window of the app") },
                 { value: "cycle-apps", text: i18n("Next app with the same letter") },

@@ -23,6 +23,7 @@ PlasmoidItem {
         const Role = TaskManager.AbstractTasksModel;
         const assignments = Engine.parseAssignments(ctl.state_.assignments);
         const automatic = ctl.state_.settings.automaticLetters !== "false";
+        const share = ctl.state_.settings.shareLetters !== "false";
         const list = [];
         const seen = {};
         for (let row = 0; row < tasks.count; row++) {
@@ -33,7 +34,7 @@ PlasmoidItem {
             if (seen[key]) continue;
             seen[key] = true;
             const ids = [id];
-            const letter = Engine.letterFor(ids, assignments, automatic);
+            const letter = Engine.letterFor(ids, assignments, automatic, share);
             list.push({
                 letter: letter,
                 assigned: Engine.assignedLetter(ids, assignments) !== "",
@@ -49,7 +50,8 @@ PlasmoidItem {
             list.push({ letter: letter, assigned: true, id: assignments[letter].id,
                         name: app?.name ?? assignments[letter].id, icon: app?.icon ?? "", row: -1 });
         }
-        list.sort((a, b) => (a.letter || "zz").localeCompare(b.letter || "zz") || a.name.localeCompare(b.name));
+        list.sort((a, b) => (a.letter || "zz").localeCompare(b.letter || "zz")
+            || b.assigned - a.assigned || a.name.localeCompare(b.name));
         apps = list;
     }
 

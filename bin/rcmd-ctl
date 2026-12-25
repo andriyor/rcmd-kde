@@ -23,6 +23,7 @@ GROUP = ["--file", "kwinrc", "--group", "Script-rcmd"]
 DEFAULTS = {
     "enabled": "true",
     "automaticLetters": "true",
+    "shareLetters": "true",
     "launch": "true",
     "whenFocused": "adaptive",
     "overlay": "true",

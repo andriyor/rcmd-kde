@@ -5,7 +5,7 @@ hold the right Cmd key and press a letter to focus an app, or launch it if it is
 
 https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
 
-![Overlay with app letters](https://github.com/user-attachments/assets/8bf87fd9-5390-4a31-b041-cd61390f5040)
+![Overlay with app letters](https://github.com/user-attachments/assets/137857e4-5ff6-48e5-a1d4-2710f8791c7d)
 
 - **Automatic letters:** every running app gets the first letter of its name. Apps with the same letter take turns,
   starting with the assigned one: with Z assigned to Zen, right Cmd + Z opens Zen and Z again goes to Zed.
@@ -20,11 +20,11 @@ https://github.com/user-attachments/assets/2797fc72-72c7-41d7-8a7d-75df277b5fef
 
 ## Panel popup and settings
 
-<img src="https://github.com/user-attachments/assets/ebe46d18-72d9-4618-9efb-129c2bc441bc" alt="Panel popup" width="280">
+<img src="https://github.com/user-attachments/assets/1d3d7424-9f2d-4041-9d68-cffa33de57f5" alt="Panel popup" width="280">
 
-<img src="https://github.com/user-attachments/assets/5c1bb246-8865-4cb9-93ad-77631df8c1ce" alt="Settings: General" width="600">
+<img src="https://github.com/user-attachments/assets/10709e03-ba81-41df-8352-d0f1783cfbca" alt="Settings: General" width="600">
 
-<img src="https://github.com/user-attachments/assets/d27e1bfc-12b3-4d20-b64d-c68f60468cd2" alt="Settings: Apps" width="600">
+<img src="https://github.com/user-attachments/assets/56513d03-e2d3-4182-a6c0-9e0f2c5ce857" alt="Settings: Apps" width="600">
 
 ## Install
 
@@ -72,7 +72,6 @@ Enhancements, most useful first. Most come from [rcmd on macOS](docs/macos-rcmd/
 Project:
 
 - [ ] Test the full `install.sh` on a clean system
-- [ ] New settings and popup screenshots, with shared letters and per-letter actions
 - [ ] Add an uninstall script
 - [ ] Publish to the KDE Store and AUR; needs an install that doesn't depend on symlinks to the repo
 - [ ] [Windows version](docs/windows-plan.md)

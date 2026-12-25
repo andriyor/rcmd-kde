@@ -36,6 +36,46 @@ Clicking the menu bar icon opens "Assigned Keys":
   assigns a letter to the focused app, right ⌥ + typing searches windows and tabs. A keyboard strip below shows where
   the trigger modifiers are.
 
+## Cycling: next app or next window
+
+What pressing an app's letter does while that app is already in front is set by "when already focused". Each
+assigned letter has its own value (the arrow next to the app in the popover); apps without an assigned letter, or set
+to FollowGlobal, use the global value.
+
+| Value | Pressing the letter again |
+|---|---|
+| CycleWindows | next window of the same app |
+| CycleApps | next app with the same letter |
+| Hide | hides the app (global default) |
+| Expose | shows all of the app's windows |
+| DoNothing | nothing |
+| Adaptive | rcmd picks based on context |
+| FollowGlobal | use the global setting |
+
+Example setup: browsers with many windows (Firefox, Safari) use CycleWindows; most other apps (Code, Slack, Obsidian,
+Telegram, ...) use CycleApps, so with two Obsidian windows, pressing O again goes to the next app starting with O, not
+to Obsidian's second window.
+
+Stored per letter in `config.yaml`:
+
+```yaml
+o:
+  app: /Applications/Obsidian.app
+  launchIfNotRunning: true
+  whenAlreadyFocusedAction: CycleApps
+```
+
+Change one with `rcmd config apply appKeyAssignments` and
+`o: {app: Obsidian, whenAlreadyFocusedAction: CycleWindows}`.
+
+Other settings that decide which window you land on:
+
+- **Focus behaviour:** all windows come forward when the app has one, only those on the current Space when it has
+  several.
+- **Trigger + `` ` ``:** cycles the current app's windows whatever the setting above; ⇧ goes backwards.
+- **Right ⌘ Tab:** cycles windows instead of apps (left ⌘ Tab keeps the macOS switcher).
+- **Right ⌥:** the window switcher below.
+
 ## App panel
 
 ![App switcher](app-switcher.png)

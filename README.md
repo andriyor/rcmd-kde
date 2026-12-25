@@ -13,6 +13,14 @@ hold the right Cmd key and press a letter to focus an app, or launch it if it is
 - **Hold right Cmd:** shows all apps with their letters.
 - **Panel widget:** app list, letters, pause switch and settings.
 
+## Panel popup and settings
+
+<img src="https://github.com/user-attachments/assets/ebe46d18-72d9-4618-9efb-129c2bc441bc" alt="Panel popup" width="280">
+
+<img src="https://github.com/user-attachments/assets/5c1bb246-8865-4cb9-93ad-77631df8c1ce" alt="Settings: General" width="600">
+
+<img src="https://github.com/user-attachments/assets/d27e1bfc-12b3-4d20-b64d-c68f60468cd2" alt="Settings: Apps" width="600">
+
 ## Install
 
 Needs Plasma 6 on Wayland, python-gobject and [keyd](https://github.com/rvaiya/keyd).

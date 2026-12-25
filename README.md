@@ -3,6 +3,8 @@
 Run-or-raise for KDE Plasma 6 on Wayland, like [rcmd](https://lowtechguys.com/rcmd/) on macOS:
 hold the right Cmd key and press a letter to focus an app, or launch it if it isn't running.
 
+![Overlay with app letters](https://github.com/user-attachments/assets/8bf87fd9-5390-4a31-b041-cd61390f5040)
+
 - **Automatic letters:** every running app gets the first letter of its name that isn't assigned to another app.
   Apps with the same letter take turns.
 - **Assign a letter:** right Cmd + Shift + letter gives it to the focused app; again removes it.
